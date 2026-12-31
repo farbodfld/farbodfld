@@ -1,0 +1,46 @@
+name: Update README cards
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/readme-cards.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  cards:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Stats card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: stats
+          options: username=farbodfld&show_icons=true&theme=radical&include_all_commits=true&hide_rank=true&hide=issues
+          path: profile/stats.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: "true"
+
+      # University coursework repositories are left out, so the card shows the
+      # languages of my own projects and not old C, C++ and hardware exercises.
+      - name: Languages card
+        uses: stats-organization/github-readme-stats-action@v2
+        with:
+          card: top-langs
+          options: >-
+            username=farbodfld&layout=compact&langs_count=6&theme=radical&custom_title=Languages%20in%20my%20projects&size_weight=0.5&count_weight=0.5&hide=jupyter%20notebook,html,css,vue,dockerfile,shell,makefile,mako&exclude_repo=My_C_Language_Projects,My-java-programs,My-Python-Projects,Android-Projects,CoDesign-Course,Signal-and-Systems,Logical-Circuits,Computer-Architecture,Computer-Architecture-Lab,DSD_Course,Database-Lab-Project,IE_HW1,Text-Editor-implementation,Skip-List-implementation,To-Do-List_Application,Thread_Programing-Lottery,Exception_Handler-AP_Course,Minesweeper_Game,Othello_Game,Matrix_Questions-AP_Course,Online_Store,LinkedList_Implementation-AP_Course,Introduction_To_java-AP-part2,Introduction_To_java-Advanced_Programing,Ninjump_Game_ITP_Final_Project,Arrow_Game_ITP_MiniProject,Introduction-To-Programming-ITP-_Part8,Introduction-To-Programming-ITP-_Part7,Introduction-To-Programming-ITP-_Part6,Introduction-To-Programming-ITP-_Part5,Introduction-To-Programming-ITP-_Part4,Introduction-To-Programming-ITP-_Part3,Introduction-To-Programming-ITP-_Part2,Introduction_To_Programming-ITP-_Part1,Kill_Or_Die--UnityProject,Discrete-Arithmetic_Implementation-of-Family-Tree,Discrete-Arithmetic_Implementation-of-collections
+          path: profile/top-langs.svg
+          token: ${{ secrets.GITHUB_TOKEN }}
+          fail_on_error: "true"
+
+      - name: Commit cards
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add profile/*.svg
+          git diff --cached --quiet || (git commit -m "Update README cards" && git push)
